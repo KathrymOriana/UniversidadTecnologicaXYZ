@@ -42,7 +42,9 @@ Como cada microservicio tiene su propia base de datos, no hay claves foráneas e
 ## Flujo de uso en la interfaz
 
 `Inicio` → `Cursos` → **curso** → pestañas **Estudiantes matriculados** / **Tareas del curso** (crear, editar, eliminar).
+
 `Estudiantes` → **ficha** → cursos matriculados (matricular / retirar).
+
 `Matrículas` → listado general, filtro por curso y alta de matrícula.
 `Tareas` → primero se **elige el curso** y luego se gestionan sus tareas.
 
@@ -80,10 +82,10 @@ Swagger: `http://localhost:3001/docs` (estudiantes), `:3002/docs` (cursos), `:30
 - Interfaz con `textContent` (sin `innerHTML` con datos) y CSP sin scripts en línea; fuente Inter servida localmente.
 - `npm audit` en el CI.
 
-## Opción A: Docker (recomendada)
+## Opción A: Docker
 
 ```bash
-cp .env.example .env          # cambia DB_PASSWORD (solo letras y números)
+cp .env.example .env          # cambia DB_PASSWORD
 docker compose down -v        # solo si ya habías ejecutado una versión anterior (recrea las bases)
 docker compose up --build
 node scripts/seed.js          # datos de ejemplo con relaciones
