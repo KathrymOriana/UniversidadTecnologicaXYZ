@@ -1,0 +1,10 @@
+{
+  "name": "universityXYZ-solutions",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "install:all": "for d in estudiantes-service cursos-service tareas-service matriculas-service gateway; do npm install --prefix $d; done",
+    "test": "for d in estudiantes-service cursos-service tareas-service matriculas-service gateway; do npm test --prefix $d || exit 1; done",
+    "seed": "node scripts/seed.js"
+  }
+}
