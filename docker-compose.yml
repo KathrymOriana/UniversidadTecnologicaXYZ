@@ -1,0 +1,66 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${DB_USER:-universityXYZ}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Define DB_PASSWORD en el archivo .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./docker/init-dbs.sql:/docker-entrypoint-initdb.d/init-dbs.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-universityXYZ}"]
+      interval: 5s
+      retries: 10
+    # La base de datos solo es accesible desde la red interna de Docker.
+
+  estudiantes:
+    build: ./estudiantes-service
+    environment:
+      PORT: 3001
+      DATABASE_URL: postgres://${DB_USER:-universityXYZ}:${DB_PASSWORD}@db:5432/estudiantes_db
+      MATRICULAS_URL: http://matriculas:3004
+    depends_on: { db: { condition: service_healthy } }
+    ports: ["127.0.0.1:3001:3001"]
+
+  cursos:
+    build: ./cursos-service
+    environment:
+      PORT: 3002
+      DATABASE_URL: postgres://${DB_USER:-universityXYZ}:${DB_PASSWORD}@db:5432/cursos_db
+      MATRICULAS_URL: http://matriculas:3004
+      TAREAS_URL: http://tareas:3003
+    depends_on: { db: { condition: service_healthy } }
+    ports: ["127.0.0.1:3002:3002"]
+
+  tareas:
+    build: ./tareas-service
+    environment:
+      PORT: 3003
+      DATABASE_URL: postgres://${DB_USER:-universityXYZ}:${DB_PASSWORD}@db:5432/tareas_db
+      CURSOS_URL: http://cursos:3002
+    depends_on: { db: { condition: service_healthy } }
+    ports: ["127.0.0.1:3003:3003"]
+
+  matriculas:
+    build: ./matriculas-service
+    environment:
+      PORT: 3004
+      DATABASE_URL: postgres://${DB_USER:-universityXYZ}:${DB_PASSWORD}@db:5432/matriculas_db
+      ESTUDIANTES_URL: http://estudiantes:3001
+      CURSOS_URL: http://cursos:3002
+    depends_on: { db: { condition: service_healthy } }
+    ports: ["127.0.0.1:3004:3004"]
+
+  gateway:
+    build: ./gateway
+    environment:
+      PORT: 8080
+      ESTUDIANTES_URL: http://estudiantes:3001
+      CURSOS_URL: http://cursos:3002
+      TAREAS_URL: http://tareas:3003
+      MATRICULAS_URL: http://matriculas:3004
+    depends_on: [estudiantes, cursos, tareas, matriculas]
+    ports: ["8080:8080"]
+
+volumes:
+  pgdata:
