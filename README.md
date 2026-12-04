@@ -116,16 +116,6 @@ cd tareas-service && npm run test:coverage
 ```
 Cada microservicio: unas 30 pruebas (validación, integración con Supertest y reglas entre servicios). El gateway: 5.
 
-## Control de versiones (Git y GitHub)
-
-```bash
-git init -b main
-git add . && git commit -m "chore: estructura inicial del proyecto"
-git remote add origin https://github.com/KathrymOriana/UniversidadTecnologicaXYZ.git
-git push -u origin main
-```
-Para documentar el progreso usa ramas y commits pequeños (`feat:`, `fix:`, `test:`, `docs:`), por ejemplo `feature/estudiantes`, `feature/cursos`, `feature/tareas`, `feature/gateway`, y abre un Pull Request hacia `main` por cada una. El CI de `.github/workflows/ci.yml` corre las pruebas en cada push.
-
 ## Ejemplos con curl
 
 ```bash
